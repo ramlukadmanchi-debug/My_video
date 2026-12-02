@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #wrap { position: relative; }
+  #text { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center;
+          color: #fff; font-family: Arial, Helvetica, sans-serif; }
+  #title { font-size: 64px; font-weight: 700; }
+  #subtitle { font-size: 30px; opacity: .8; margin-top: 8px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="wrap">
+  <div id="text"><div id="title"></div><div id="subtitle"></div></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const cfg = await (await fetch('/scene.json')).json();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(cfg.width, cfg.height);
+document.getElementById('wrap').prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(cfg.background);
+
+const camera = new THREE.PerspectiveCamera(50, cfg.width / cfg.height, 0.1, 100);
+camera.position.set(0, 0, 8);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(3, 4, 5);
+scene.add(light);
+
+const knot = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1.2, 0.4, 160, 24),
+  new THREE.MeshStandardMaterial({ color: cfg.shapeColor, metalness: 0.4, roughness: 0.3 })
+);
+knot.position.y = 0.5;
+scene.add(knot);
+
+const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(2.4, 0.04, 16, 100),
+  new THREE.MeshBasicMaterial({ color: cfg.accentColor })
+);
+ring.position.y = 0.5;
+scene.add(ring);
+
+document.getElementById('title').textContent = cfg.title;
+document.getElementById('subtitle').textContent = cfg.subtitle;
+const textEl = document.getElementById('text');
+document.getElementById('wrap').style.width = cfg.width + 'px';
+document.getElementById('wrap').style.height = cfg.height + 'px';
+
+// Deterministic: the renderer script calls this once per frame with time in seconds.
+window.renderFrame = (t) => {
+  knot.rotation.x = t * 1.2;
+  knot.rotation.y = t * 1.8;
+  ring.rotation.x = Math.PI / 2.4;
+  ring.rotation.z = t * 1.0;
+  textEl.style.opacity = Math.min(1, t / 0.8);
+  renderer.render(scene, camera);
+};
+
+window.renderFrame(0);
+window.__ready = true;
+</script>
+</body>
+</html>
