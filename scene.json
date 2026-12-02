@@ -1,0 +1,11 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "duration": 4,
+  "title": "Hello from GitHub",
+  "subtitle": "Three.js rendered in Actions",
+  "background": "#0b1020",
+  "shapeColor": "#4f8cff",
+  "accentColor": "#ff5fa2"
+}
